@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fita de Milhões - E-commerce</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Modal de Cadastro/Login -->
+    <div id="authModal" class="modal active">
+        <div class="modal-content auth-content">
+            <div class="auth-container">
+                <!-- Abas de Cadastro/Login -->
+                <div class="auth-tabs">
+                    <button class="tab-btn active" onclick="switchTab('register')">Cadastro</button>
+                    <button class="tab-btn" onclick="switchTab('login')">Login</button>
+                </div>
+
+                <!-- Formulário de Cadastro -->
+                <form id="registerForm" class="auth-form active">
+                    <h2>Criar Conta</h2>
+                    <input type="text" id="fullName" placeholder="Nome Completo" required>
+                    <input type="email" id="email" placeholder="Email" required>
+                    <input type="tel" id="phone" placeholder="Telefone" required>
+                    <input type="password" id="registerPassword" placeholder="Senha" required>
+                    <input type="password" id="confirmPassword" placeholder="Confirmar Senha" required>
+                    <button type="submit" class="btn-primary">Cadastrar</button>
+                </form>
+
+                <!-- Formulário de Login -->
+                <form id="loginForm" class="auth-form">
+                    <h2>Entrar</h2>
+                    <input type="email" id="loginEmail" placeholder="Email" required>
+                    <input type="password" id="loginPassword" placeholder="Senha" required>
+                    <button type="submit" class="btn-primary">Entrar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Principal App (Oculto até autenticação) -->
+    <div id="mainApp" class="hidden">
+        <!-- Cabeçalho -->
+        <header class="header">
+            <div class="header-top">
+                <div class="logo">
+                    <h1>🎞️ Fita de Milhões</h1>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="search-bar">
+                        <input type="text" id="searchInput" placeholder="Buscar produtos...">
+                        <button onclick="searchProducts()">🔍</button>
+                    </div>
+                    
+                    <button class="header-btn cart-btn" onclick="toggleCart()">
+                        🛒 Carrinho <span class="cart-count" id="cartCount">0</span>
+                    </button>
+                    
+                    <button class="header-btn config-btn" onclick="toggleConfig()">
+                        ⚙️ Configurações
+                    </button>
+                </div>
+            </div>
+
+            <!-- Menu Navegação -->
+            <nav class="navbar">
+                <div class="menu-item">
+                    <button class="menu-btn" onclick="toggleSubmenu('filterMenu')">
+                        🔍 Filtrar Produtos
+                    </button>
+                    <div id="filterMenu" class="submenu hidden">
+                        <div class="filter-group">
+                            <label>Preço Mínimo</label>
+                            <input type="number" id="minPrice" placeholder="R$ 0">
+                        </div>
+                        <div class="filter-group">
+                            <label>Preço Máximo</label>
+                            <input type="number" id="maxPrice" placeholder="R$ 10000">
+                        </div>
+                        <div class="filter-group">
+                            <label>Tipo de Produto</label>
+                            <select id="productType">
+                                <option value="">Todos os Tipos</option>
+                                <option value="eletrônicos">Eletrônicos</option>
+                                <option value="roupas">Roupas</option>
+                                <option value="livros">Livros</option>
+                                <option value="alimentos">Alimentos</option>
+                            </select>
+                        </div>
+                        <button class="btn-primary" onclick="applyFilters()">Filtrar</button>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <button class="menu-btn" onclick="showAllProducts()">
+                        ⭐ Melhores Produtos
+                    </button>
+                </div>
+
+                <div class="menu-item">
+                    <button class="menu-btn" onclick="toggleSubmenu('categoryMenu')">
+                        📂 Categorias
+                    </button>
+                    <div id="categoryMenu" class="submenu hidden">
+                        <a href="#" onclick="filterByCategory('eletrônicos')">Eletrônicos</a>
+                        <a href="#" onclick="filterByCategory('roupas')">Roupas</a>
+                        <a href="#" onclick="filterByCategory('livros')">Livros</a>
+                        <a href="#" onclick="filterByCategory('alimentos')">Alimentos</a>
+                    </div>
+                </div>
+
+                <div class="menu-item">
+                    <button class="menu-btn" onclick="toggleSubmenu('offersMenu')">
+                        🎁 Ofertas
+                    </button>
+                    <div id="offersMenu" class="submenu hidden">
+                        <a href="#" onclick="filterByDiscount(10)">10% off</a>
+                        <a href="#" onclick="filterByDiscount(20)">20% off</a>
+                        <a href="#" onclick="filterByDiscount(50)">50% off</a>
+                        <a href="#" onclick="showAllProducts()">Todas as Ofertas</a>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Seção Principal -->
+        <main class="main-content">
+            <div class="products-container" id="productsContainer">
+                <!-- Produtos serão carregados aqui -->
+            </div>
+        </main>
+
+        <!-- Carrinho Lateral -->
+        <aside id="cartSidebar" class="cart-sidebar hidden">
+            <div class="cart-header">
+                <h2>Seu Carrinho</h2>
+                <button onclick="toggleCart()">✕</button>
+            </div>
+            <div class="cart-items" id="cartItems">
+                <!-- Itens do carrinho aparecem aqui -->
+            </div>
+            <div class="cart-summary">
+                <p>Total: <span id="cartTotal">R$ 0.00</span></p>
+                <button class="btn-primary" onclick="checkout()">Finalizar Compra</button>
+                <button class="btn-secondary" onclick="toggleCart()">Continuar Comprando</button>
+            </div>
+        </aside>
+
+        <!-- Painel de Configurações -->
+        <aside id="configSidebar" class="config-sidebar hidden">
+            <div class="config-header">
+                <h2>Configurações</h2>
+                <button onclick="toggleConfig()">✕</button>
+            </div>
+            <div class="config-content">
+                <div class="config-section">
+                    <h3>Tema</h3>
+                    <button class="theme-btn" onclick="changeTheme('light')">☀️ Claro</button>
+                    <button class="theme-btn" onclick="changeTheme('dark')">🌙 Escuro</button>
+                </div>
+
+                <div class="config-section">
+                    <h3>Perfil</h3>
+                    <p><strong>Nome:</strong> <span id="userName">-</span></p>
+                    <p><strong>Email:</strong> <span id="userEmail">-</span></p>
+                    <button class="btn-secondary" onclick="editUsername()">Editar Nome</button>
+                </div>
+
+                <div class="config-section">
+                    <button class="btn-danger" onclick="logout()">Sair</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2025 Fita de Milhões. Todos os direitos reservados.</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
